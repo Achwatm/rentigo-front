@@ -2,14 +2,17 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/lib/auth/context'
 
 export default function Header() {
   const router = useRouter()
   const { user, clearAuth } = useAuth()
+  const queryClient = useQueryClient()
 
   const handleLogout = () => {
     clearAuth()
+    queryClient.clear()
     router.push('/login')
   }
 
@@ -20,7 +23,7 @@ export default function Header() {
           href="/dashboard"
           className="text-xl font-bold text-white transition-colors hover:text-blue-400"
         >
-          ReservationFlow
+          Rentigo
         </Link>
         <div className="flex items-center gap-4">
           {user && <span className="text-sm text-white/40">{user.email}</span>}

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import RegisterForm from '@/components/auth/RegisterForm'
 
-export const metadata: Metadata = { title: 'Create account — ReservationFlow' }
+export const metadata: Metadata = { title: 'Create account — Rentigo' }
 
 export default function RegisterPage() {
   return (

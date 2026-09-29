@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import LoginForm from '@/components/auth/LoginForm'
 
-export const metadata: Metadata = { title: 'Log in — ReservationFlow' }
+export const metadata: Metadata = { title: 'Log in — Rentigo' }
 
 interface LoginPageProps {
   searchParams: Promise<{ registered?: string }>

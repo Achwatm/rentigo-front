@@ -1,6 +1,6 @@
-# ReservationFlow — Frontend
+# Rentigo — Frontend
 
-Next.js client for the ReservationFlow REST API (Symfony backend).
+Next.js client for the Rentigo REST API (Symfony backend).
 
 ## Tech stack
 
