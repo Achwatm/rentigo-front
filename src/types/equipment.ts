@@ -11,4 +11,5 @@ export interface Equipment {
   serialNumber: string
   active: boolean
   categories: EquipmentCategory[]
+  imagePath: string
 }
