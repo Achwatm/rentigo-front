@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ReservationFlow — Frontend
 
-## Getting Started
+Next.js client for the ReservationFlow REST API (Symfony backend).
 
-First, run the development server:
+## Tech stack
+
+| Layer | Library |
+|-------|---------|
+| Framework | Next.js 16, App Router |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS v4 |
+| Server state | TanStack Query v5 |
+| Forms | React Hook Form v7 |
+| Linting / formatting | ESLint + Prettier |
+
+## Getting started
 
 ```bash
+# 1. Install dependencies (requires Node >= 20)
+npm install
+
+# 2. Configure environment
+cp .env.example .env.local
+# Edit .env.local and set NEXT_PUBLIC_API_URL to your Symfony API address
+
+# 3. Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You will be redirected to `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev      # development server (Turbopack)
+npm run build    # production build
+npm run start    # serve the production build
+npm run lint     # ESLint check
+```
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+### Directory structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+├── app/                        # Next.js App Router
+│   ├── layout.tsx              # Root layout — mounts <Providers>
+│   ├── page.tsx                # Redirects to /dashboard
+│   ├── providers.tsx           # QueryClientProvider + AuthProvider
+│   ├── login/page.tsx          # Public — login form
+│   ├── register/page.tsx       # Public — registration form
+│   └── (protected)/            # Route Group: requires auth token
+│       ├── layout.tsx          # Shared layout with Header
+│       └── dashboard/page.tsx  # Main dashboard
+├── components/
+│   ├── ui/                     # Generic UI primitives (Card, ErrorMessage, LoadingSpinner)
+│   ├── auth/                   # LoginForm, RegisterForm
+│   └── layout/                 # Header with user info + logout
+├── lib/
+│   ├── api/
+│   │   ├── client.ts           # apiFetch<T> wrapper + ApiError class
+│   │   └── auth.ts             # authApi — login, register, me
+│   └── auth/
+│       ├── token.ts            # Token persistence (localStorage + cookie)
+│       └── context.tsx         # AuthContext + useAuth hook
+├── types/
+│   ├── api.ts                  # Generic types: ApiErrorResponse, PaginatedResponse<T>
+│   └── auth.ts                 # User, LoginRequest/Response, RegisterRequest/Response
+└── proxy.ts                    # Next.js 16 Proxy (route protection)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Authentication flow
 
-## Deploy on Vercel
+```
+User visits /  →  proxy.ts reads auth_token cookie
+                    │
+            ┌───────┴────────┐
+          no token         has token
+            │                 │
+        redirect /login   redirect /dashboard
+            │
+      LoginForm submits
+            │
+      POST /api/login  →  { token }
+            │
+      tokenStorage.set(token)   ← saves to localStorage + cookie
+            │
+      GET /api/me  →  { id, name, email, … }
+            │
+      AuthContext.setAuth(user, token)
+            │
+      router.push('/dashboard')
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### API client
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All requests go through `apiFetch<T>` (`src/lib/api/client.ts`):
+
+- Prepends `NEXT_PUBLIC_API_URL`
+- Reads token from `tokenStorage` and attaches `Authorization: Bearer <token>`
+- Throws `ApiError(status, message)` for non-2xx responses
+
+Adding a new resource:
+
+```ts
+// src/lib/api/reservations.ts
+import { apiFetch } from './client'
+import type { Reservation } from '@/types/reservation'
+
+export const reservationsApi = {
+  list: () => apiFetch<Reservation[]>('/api/reservations'),
+  get: (id: number) => apiFetch<Reservation>(`/api/reservations/${id}`),
+}
+```
+
+### Error handling
+
+`ApiError` carries an HTTP status code so components can handle specific scenarios:
+
+```ts
+catch (error) {
+  if (error instanceof ApiError && error.status === 401) {
+    // handle unauthorized
+  }
+}
+```
+
+The `<ErrorMessage>` component renders a consistent red alert box anywhere in the UI.
+
+## Environment variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `NEXT_PUBLIC_API_URL` | Yes | Base URL of the Symfony API, e.g. `http://localhost:8000` |
