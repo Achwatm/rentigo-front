@@ -3,9 +3,8 @@ export interface ApiErrorResponse {
 }
 
 export interface PaginatedResponse<T> {
-  data: T[]
+  items: T[]
   total: number
-  per_page: number
-  current_page: number
-  last_page: number
+  page: number
+  limit: number
 }

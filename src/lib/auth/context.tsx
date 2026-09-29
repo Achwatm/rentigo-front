@@ -1,8 +1,9 @@
 'use client'
 
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { User } from '@/types/auth'
 import { tokenStorage } from './token'
+import { authApi } from '@/lib/api/auth'
 
 interface AuthContextValue {
   user: User | null
@@ -15,6 +16,12 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
+
+  useEffect(() => {
+    const token = tokenStorage.get()
+    if (!token) return
+    authApi.me().then(setUser).catch(() => tokenStorage.remove())
+  }, [])
 
   const setAuth = (user: User, token: string) => {
     tokenStorage.set(token)
