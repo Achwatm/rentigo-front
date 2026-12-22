@@ -25,11 +25,12 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = tokenStorage.get()
 
+  const isFormData = options.body instanceof FormData
+
   const response = await fetch(`${BASE_URL}${endpoint}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json', Accept: 'application/json' }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },

@@ -13,3 +13,12 @@ export interface Equipment {
   categories: EquipmentCategory[]
   imagePath: string
 }
+
+export interface EquipmentFormData {
+  name: string
+  producer: string
+  productionDate: string
+  serialNumber: string
+  active: boolean
+  categoryIds: number[]
+}
