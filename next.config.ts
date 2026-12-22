@@ -6,7 +6,8 @@ const { protocol, hostname, port } = new URL(apiUrl)
 const nextConfig: NextConfig = {
   images: {
     dangerouslyAllowSVG: false,
-    dangerouslyAllowLocalIP: true,
+    // Only needed when the API runs on localhost during development
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
     remotePatterns: [
       {
         protocol: protocol.replace(':', '') as 'http' | 'https',

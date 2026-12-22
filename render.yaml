@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: rentigo-front
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /login
+    envVars:
+      # Inlined into the client bundle at build time — redeploy after changing it
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"

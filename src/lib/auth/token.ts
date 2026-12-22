@@ -20,7 +20,8 @@ export const tokenStorage = {
   set(token: string): void {
     if (typeof window === 'undefined') return
     localStorage.setItem(TOKEN_KEY, token)
-    document.cookie = `${TOKEN_KEY}=${token}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Strict`
+    const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = `${TOKEN_KEY}=${token}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Strict${secure}`
   },
 
   remove(): void {

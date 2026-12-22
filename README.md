@@ -133,3 +133,17 @@ The `<ErrorMessage>` component renders a consistent red alert box anywhere in th
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `NEXT_PUBLIC_API_URL` | Yes | Base URL of the Symfony API, e.g. `http://localhost:8000` |
+
+## Deploying to Render
+
+The repo includes a [`render.yaml`](render.yaml) Blueprint that runs the app as a Node web service (`npm ci && npm run build`, then `npm run start`).
+
+1. Push the repo to GitHub/GitLab.
+2. In Render: **New → Blueprint**, then select the repository.
+3. Set `NEXT_PUBLIC_API_URL` to the public URL of the Symfony API (no trailing slash, e.g. `https://api.example.com`).
+
+Notes:
+
+- `NEXT_PUBLIC_API_URL` is inlined into the client bundle at **build time**. If you change it, trigger a new deploy; restarting the service is not enough.
+- Node version comes from `.node-version` (22).
+- The API has to allow CORS requests from the Render domain (e.g. `https://rentigo-front.onrender.com`).
