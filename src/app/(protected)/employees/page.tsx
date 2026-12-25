@@ -35,7 +35,21 @@ export default function EmployeesPage() {
 
         {data && (
           <>
-            <div className="overflow-hidden rounded-xl border border-white/10">
+            {/* Mobile: card list */}
+            <ul className="divide-y divide-white/5 overflow-hidden rounded-xl border border-white/10 sm:hidden">
+              {data.items.map((employee) => (
+                <li key={employee.id} className="px-4 py-3">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="truncate font-medium text-white">{employee.name}</p>
+                    <span className="shrink-0 text-xs text-white/30">#{employee.id}</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-sm text-white/60">{employee.email}</p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Desktop: table */}
+            <div className="hidden overflow-hidden rounded-xl border border-white/10 sm:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/10 bg-white/5">

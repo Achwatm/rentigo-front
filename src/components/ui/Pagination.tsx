@@ -12,12 +12,12 @@ export default function Pagination({ page, total, limit, onPageChange }: Paginat
   if (totalPages <= 1) return null
 
   return (
-    <div className="mt-4 flex items-center justify-between text-sm">
+    <div className="mt-4 flex flex-col-reverse items-center gap-3 text-sm sm:flex-row sm:justify-between">
       <p className="text-xs text-white/30">
         Strona {page} z {totalPages} · {total} elementów
       </p>
 
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}

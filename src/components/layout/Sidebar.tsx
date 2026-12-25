@@ -47,7 +47,12 @@ const ROLE_ITEMS: Record<string, string[]> = {
   ROLE_ADMIN: ['Dashboard', 'Equipment', 'Users', 'Employees'],
 }
 
-export default function Sidebar() {
+interface SidebarProps {
+  isOpen: boolean
+  onClose: () => void
+}
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { user } = useAuth()
   const pathname = usePathname()
 
@@ -55,30 +60,50 @@ export default function Sidebar() {
   const items = ALL_ITEMS.filter((item) => allowedLabels.includes(item.label))
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-white/10 bg-white/5">
-      <nav className="flex-1 px-3 py-6">
-        <ul className="space-y-1">
-          {items.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-            return (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  className={[
-                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-blue-500/20 text-blue-400'
-                      : 'text-white/60 hover:bg-white/5 hover:text-white',
-                  ].join(' ')}
-                >
-                  <span className={isActive ? 'text-blue-400' : 'text-white/40'}>{item.icon}</span>
-                  {item.label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-    </aside>
+    <>
+      {/* Mobile backdrop */}
+      <div
+        className={[
+          'absolute inset-0 z-30 bg-black/60 transition-opacity md:hidden',
+          isOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+        ].join(' ')}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      <aside
+        id="app-sidebar"
+        className={[
+          'absolute inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col border-r border-white/10 bg-[#0f1117] transition-transform duration-200',
+          'md:static md:translate-x-0 md:bg-white/5',
+          isOpen ? 'translate-x-0' : '-translate-x-full',
+        ].join(' ')}
+      >
+        <nav className="flex-1 px-3 py-6">
+          <ul className="space-y-1">
+            {items.map((item) => {
+              const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+              return (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    onClick={onClose}
+                    className={[
+                      'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-blue-500/20 text-blue-400'
+                        : 'text-white/60 hover:bg-white/5 hover:text-white',
+                    ].join(' ')}
+                  >
+                    <span className={isActive ? 'text-blue-400' : 'text-white/40'}>{item.icon}</span>
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      </aside>
+    </>
   )
 }
